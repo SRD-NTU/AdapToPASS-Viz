@@ -1,0 +1,1878 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AdapToPASS | Interactive Methodology Lab</title>
+
+<style>
+:root {
+    --bg: #080f1d;
+    --panel: #111e30;
+    --border: #293e55;
+    --text: #e6edf7;
+    --muted: #a2b4ca;
+    --cyan: #5eead4;
+    --purple: #a78bfa;
+    --orange: #fbbf70;
+}
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
+    line-height: 1.65;
+}
+.container {
+    max-width: 1050px;
+    margin: auto;
+    padding: 0 20px;
+}
+header {
+    padding: 45px 0 30px;
+    background: radial-gradient(
+        ellipse at top left,
+        #193c4e, #11182b 60%, #080f1d
+    );
+    border-bottom: 1px solid var(--border);
+}
+.eyebrow {
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    font-weight: 700;
+    color: var(--cyan);
+}
+h1 {
+    font-size: clamp(48px, 9vw, 85px);
+    letter-spacing: -4px;
+    line-height: 1;
+    margin: 18px 0;
+}
+h1 span { color: var(--cyan); }
+h2 {
+    font-size: 29px;
+    line-height: 1.3;
+    letter-spacing: -1px;
+}
+h3 { font-size: 18px; }
+p { color: var(--muted); }
+.subtitle {
+    max-width: 850px;
+    font-size: 19px;
+}
+nav {
+    position: sticky;
+    top: 0;
+    background: #080f1df5;
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+    backdrop-filter: blur(12px);
+}
+.navigation {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 12px 0;
+}
+button {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: #17283c;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .2s;
+}
+button:hover, button.active {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    background: #15353e;
+}
+button:disabled { opacity: .3; }
+main { padding-top: 24px; }
+.panel {
+    margin: 16px 0;
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+.grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+.eq {
+    background: var(--bg);
+    border-left: 3px solid var(--cyan);
+    padding: 16px;
+    margin: 12px 0;
+    font: 18px/1.8 Georgia, serif;
+    overflow-x: auto;
+}
+.metric {
+    padding: 15px;
+    border-radius: 10px;
+    background: #17283c;
+}
+.metric small {
+    display: block;
+    color: var(--muted);
+}
+.metric strong {
+    display: block;
+    font-size: 27px;
+    color: var(--cyan);
+}
+label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 16px;
+}
+label strong { color: var(--cyan); }
+input[type=range] {
+    width: 100%;
+    accent-color: var(--cyan);
+    margin: 12px 0 18px;
+    cursor: pointer;
+}
+canvas {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+    background: var(--bg);
+}
+.note {
+    border-left: 2px solid var(--purple);
+    color: #c4b5fd;
+    font-size: 13px;
+    padding: 12px;
+    margin: 14px 0;
+    background: #a78bfa08;
+}
+.flow {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+}
+.node {
+    padding: 15px;
+    border: 1px solid #426178;
+    background: #183149;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.node:hover { border-color: var(--cyan); }
+.arrow { color: #7899af; font-size: 22px; }
+.teal { color: var(--cyan); }
+.purple { color: var(--purple); }
+.orange { color: var(--orange); }
+.answer {
+    padding: 14px;
+    border-radius: 9px;
+    background: #193149;
+    margin-top: 12px;
+}
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+}
+.progress {
+    height: 5px;
+    margin-top: 20px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #293b50;
+}
+.progress div {
+    height: 100%;
+    background: var(--cyan);
+    transition: width .3s;
+}
+.bottom-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 25px 0;
+}
+.bar {
+    display: flex;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 7px;
+    margin: 18px 0;
+}
+.local-bar { background: var(--cyan); }
+.surround-bar { background: var(--purple); }
+.legend {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+.quiz-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    white-space: normal;
+    margin: 8px 0;
+}
+footer {
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--border);
+}
+@media(max-width:600px) {
+    .container { padding: 0 13px; }
+    .panel { padding: 14px; }
+    h2 { font-size: 23px; }
+    .eq { font-size: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="container">
+        <div class="eyebrow">
+            NEURIPS 2026 · TECHNICAL EXPLORER
+        </div>
+
+        <h1>AdapTo<span>PASS</span></h1>
+
+        <div class="subtitle">
+            Ambiguity-aware Adaptive Spherical Transformer
+            for Panoramic Semantic Segmentation
+        </div>
+
+        <p>
+            An interactive exploration of spherical geometry,
+            adaptive attention, bifocal representations
+            and uncertainty-aware feature aggregation.
+        </p>
+
+        <div class="progress">
+            <div id="progress"></div>
+        </div>
+        <small id="chapter"></small>
+    </div>
+</header>
+
+<nav>
+    <div class="container">
+        <div class="navigation" id="navigation"></div>
+    </div>
+</nav>
+
+<main class="container">
+    <div id="content"></div>
+    <div class="bottom-nav">
+        <button id="previous">← Previous</button>
+        <small>Methodology Lab</small>
+        <button id="next">Next →</button>
+    </div>
+</main>
+
+<footer>
+    AdapToPASS · Interactive Methodology Explorer
+    <br>
+    EmPACT Lab · Nanyang Technological University
+    <br><br>
+    Educational simulations. All simulated features,
+    gates and parameter values are illustrative.
+</footer>
+
+<script>
+
+const modules = [
+    "Architecture",
+    "Icosphere",
+    "AdaSpA",
+    "Bifocal",
+    "SDF",
+    "AdaSpX",
+    "Fusion",
+    "Technical Viva"
+];
+
+let page = 0;
+
+const $ = id => document.getElementById(id);
+const val = id => Number($(id).value);
+const fmt = x => Number(x).toFixed(3);
+const sigmoid = x => 1/(1+Math.exp(-x));
+
+const panel = html =>
+    `<div class="panel">${html}</div>`;
+
+const eq = html =>
+    `<div class="eq">${html}</div>`;
+
+const note = html =>
+    `<div class="note">${html}</div>`;
+
+function slider(id,label,min,max,step,initial) {
+    return `
+        <label for="${id}">
+            ${label}
+            <strong id="${id}v">${initial}</strong>
+        </label>
+        <input id="${id}" type="range"
+            min="${min}" max="${max}"
+            step="${step}" value="${initial}">
+    `;
+}
+
+function metric(label,id,initial="0") {
+    return `
+        <div class="metric">
+            <small>${label}</small>
+            <strong id="${id}">${initial}</strong>
+        </div>
+    `;
+}
+
+function canvas(id,height=380) {
+    return `<canvas id="${id}"
+        width="800" height="${height}"></canvas>`;
+}
+
+function bind(ids,callback) {
+    ids.forEach(id => {
+        $(id).oninput = () => {
+            $(id+"v").textContent = fmt(val(id));
+            callback();
+        };
+    });
+    callback();
+}
+
+function ctx(id) {
+    const c=$(id);
+    const g=c.getContext("2d");
+    g.clearRect(0,0,c.width,c.height);
+    return [g,c.width,c.height];
+}
+
+function dot(g,x,y,r,color) {
+    g.beginPath();
+    g.arc(x,y,r,0,Math.PI*2);
+    g.fillStyle=color;
+    g.fill();
+}
+
+function line(g,x,y,x2,y2,color,width=1) {
+    g.beginPath();
+    g.moveTo(x,y);
+    g.lineTo(x2,y2);
+    g.strokeStyle=color;
+    g.lineWidth=width;
+    g.stroke();
+}
+
+function text(g,t,x,y,color="#a2b4ca",
+              size=20,align="left") {
+    g.font=`${size}px system-ui`;
+    g.fillStyle=color;
+    g.textAlign=align;
+    g.fillText(t,x,y);
+}
+
+function sphere(g,x,y,r) {
+    const grad=g.createRadialGradient(
+        x-r*.35,y-r*.35,5,x,y,r
+    );
+    grad.addColorStop(0,"#264b63");
+    grad.addColorStop(1,"#111e30");
+    dot(g,x,y,r,grad);
+    g.beginPath();
+    g.arc(x,y,r,0,Math.PI*2);
+    g.strokeStyle="#52768e";
+    g.stroke();
+}
+
+function heading(i,title,description) {
+    return `
+        <div class="eyebrow">
+            MODULE ${String(i+1).padStart(2,"0")}
+        </div>
+        <h2>${title}</h2>
+        <p>${description}</p>
+    `;
+}
+
+function navigate(i) {
+    page=i;
+    render();
+    window.scrollTo({
+        top:document.querySelector("nav").offsetTop,
+        behavior:"smooth"
+    });
+}
+
+function render() {
+    $("navigation").innerHTML=modules.map(
+        (name,i)=>`
+            <button
+                class="${i===page?"active":""}"
+                onclick="navigate(${i})">
+                ${name}
+            </button>
+        `
+    ).join("");
+
+    $("chapter").textContent=
+        `Module ${page+1} / ${modules.length}`;
+
+    $("progress").style.width=
+        (page+1)/modules.length*100+"%";
+
+    $("previous").disabled=page===0;
+
+    $("next").textContent=
+        page===7?"Restart ↻":"Next →";
+
+    [
+        architecture,
+        icosphere,
+        attention,
+        bifocal,
+        sdf,
+        adaspx,
+        fusion,
+        viva
+    ][page]();
+}
+
+$("previous").onclick=()=>
+    navigate(Math.max(0,page-1));
+
+$("next").onclick=()=>
+    navigate((page+1)%modules.length);
+
+
+/* =========================================
+   MODULE 1 — ARCHITECTURE
+========================================= */
+
+function architecture() {
+
+    const descriptions=[
+        "RGB values are sampled onto the vertices of an icosphere. Input features have shape N × 3.",
+        "The Acuity Stream operates at rank 7, preserving fine spatial details and receiving auxiliary segmentation and SDF supervision.",
+        "The Lateral Stream starts at rank 6. Its hierarchical encoder and decoder aggregate broad semantic context.",
+        "AdaSpA blocks operate within the streams and adapt geometric attention bias according to contextual ambiguity.",
+        "Acuity features are injected into the lateral input through a gated projection. Aligned stream features contribute to final predictions.",
+        "The semantic and SDF heads each produce N × K predictions, where K is the number of semantic classes."
+    ];
+
+    $("content").innerHTML=
+        heading(
+            0,"End-to-end architecture",
+            "Click each component to understand its computational role."
+        )
+
+        +panel(`
+            <div class="flow">
+                <div class="node" data-node="0">
+                    360° RGB input
+                    <br> Icosphere representation
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="grid">
+                    <div class="node" data-node="1">
+                        <strong class="teal">
+                            Acuity Stream
+                        </strong>
+                        <br> Rank 7 · Local detail
+                    </div>
+
+                    <div class="node" data-node="2">
+                        <strong class="purple">
+                            Lateral Stream
+                        </strong>
+                        <br> Rank 6 · Hierarchical context
+                    </div>
+                </div>
+
+                <div class="node" data-node="3">
+                    AdaSpA blocks within both streams
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="node" data-node="4">
+                    Feature alignment and fusion
+                </div>
+
+                <div class="arrow">↓</div>
+
+                <div class="grid">
+                    <div class="node" data-node="5">
+                        Semantic logits · N × K
+                    </div>
+                    <div class="node" data-node="5">
+                        Signed distance fields · N × K
+                    </div>
+                </div>
+            </div>
+            <div class="answer" id="detail">
+                Select any block to explore.
+            </div>
+        `)
+
+        +panel(`
+            <h3>Conceptual energy formulation</h3>
+            ${eq(`
+                E = E<sub>sem</sub>
+                + λ<sub>c</sub>E<sub>ctx</sub>
+                + λ<sub>g</sub>E<sub>geo</sub>
+            `)}
+            <p>
+                Semantic prediction, contextual ambiguity
+                and geometric ambiguity are complementary
+                objectives motivating the architecture.
+            </p>
+            ${note(`
+                This conceptual formulation does not
+                imply a separate iterative optimization
+                procedure during inference.
+            `)}
+        `);
+
+    document.querySelectorAll("[data-node]")
+        .forEach(n=>{
+            n.onclick=()=>{
+                $("detail").textContent=
+                    descriptions[+n.dataset.node];
+            };
+        });
+}
+
+
+/* =========================================
+   MODULE 2 — ICOSPHERE
+========================================= */
+
+function generateMesh(rank) {
+
+    const t=(1+Math.sqrt(5))/2;
+
+    let v=[
+        [-1,t,0],[1,t,0],
+        [-1,-t,0],[1,-t,0],
+        [0,-1,t],[0,1,t],
+        [0,-1,-t],[0,1,-t],
+        [t,0,-1],[t,0,1],
+        [-t,0,-1],[-t,0,1]
+    ].map(p=>p.map(x=>x/Math.hypot(...p)));
+
+    let f=[
+        [0,11,5],[0,5,1],[0,1,7],
+        [0,7,10],[0,10,11],
+        [1,5,9],[5,11,4],[11,10,2],
+        [10,7,6],[7,1,8],[3,9,4],
+        [3,4,2],[3,2,6],[3,6,8],
+        [3,8,9],[4,9,5],[2,4,11],
+        [6,2,10],[8,6,7],[9,8,1]
+    ];
+
+    for(let r=0;r<rank;r++){
+
+        const cache=new Map();
+        const next=[];
+
+        function mid(a,b){
+            const key=
+                Math.min(a,b)+":"+Math.max(a,b);
+
+            if(cache.has(key))
+                return cache.get(key);
+
+            const p=v[a].map(
+                (x,i)=>(x+v[b][i])/2
+            );
+
+            const l=Math.hypot(...p);
+
+            const index=v.push(
+                p.map(x=>x/l)
+            )-1;
+
+            cache.set(key,index);
+            return index;
+        }
+
+        for(const [a,b,c] of f){
+            const d=mid(a,b);
+            const e=mid(b,c);
+            const h=mid(c,a);
+
+            next.push(
+                [a,d,h],[b,e,d],
+                [c,h,e],[d,e,h]
+            );
+        }
+        f=next;
+    }
+    return {v,f};
+}
+
+function icosphere(){
+
+    $("content").innerHTML=
+        heading(
+            1,"Spherical geometry",
+            "Explore icosphere subdivision and the difference between geodesic and Euclidean distances."
+        )
+
+        +panel(
+            canvas("mesh",460)
+            +slider("rank","Subdivision rank",0,7,1,2)
+            +slider("rotate","Sphere rotation",0,360,1,25)
+            +`<div class="grid">
+                ${metric("Vertices","nv")}
+                ${metric("Triangular faces","nf")}
+            </div>`
+            +eq("N = 10 × 4<sup>r</sup> + 2")
+            +eq("F = 20 × 4<sup>r</sup>")
+            +note(`
+                Mesh display is capped at rank 3.
+                Numerical counts reflect the selected rank.
+            `)
+        )
+
+        +panel(`
+            <h3>Geodesic distance</h3>
+            ${canvas("distance",340)}
+            ${slider(
+                "angle","Angular separation (degrees)",
+                0,180,1,60
+            )}
+            ${eq(`
+                d<sub>ij</sub> =
+                arccos(p<sub>i</sub> · p<sub>j</sub>)
+            `)}
+            <div class="grid">
+                ${metric("Geodesic distance (rad)","geo")}
+                ${metric("Euclidean chord","chord")}
+            </div>
+            <p>
+                The geodesic follows the sphere surface.
+                The Euclidean chord passes through its interior.
+            </p>
+        `);
+
+    function draw(){
+
+        const r=val("rank");
+        const angle=val("rotate")*Math.PI/180;
+        const {v,f}=generateMesh(Math.min(r,3));
+
+        const [g,w,h]=ctx("mesh");
+        const cx=w/2,cy=h/2,R=200;
+
+        sphere(g,cx,cy,R);
+
+        const p=v.map(([x,y,z])=>[
+            x*Math.cos(angle)+z*Math.sin(angle),
+            y,
+            z*Math.cos(angle)-x*Math.sin(angle)
+        ]);
+
+        f.forEach(face=>{
+            if(face.reduce(
+                (s,i)=>s+p[i][2],0
+            )<0)return;
+
+            g.beginPath();
+
+            face.forEach((i,k)=>{
+                const x=cx+R*p[i][0];
+                const y=cy-R*p[i][1];
+
+                k?g.lineTo(x,y):g.moveTo(x,y);
+            });
+
+            g.closePath();
+            g.strokeStyle="#527c94";
+            g.lineWidth=1;
+            g.stroke();
+        });
+
+        p.forEach(([x,y,z])=>{
+            if(z>=0)
+                dot(g,cx+R*x,cy-R*y,
+                    r<3?3:1.7,"#5eead4");
+        });
+
+        $("nv").textContent=
+            (10*4**r+2).toLocaleString();
+
+        $("nf").textContent=
+            (20*4**r).toLocaleString();
+
+        const a=val("angle")*Math.PI/180;
+
+        $("geo").textContent=fmt(a);
+        $("chord").textContent=
+            fmt(2*Math.sin(a/2));
+
+        const [q,W,H]=ctx("distance");
+        const X=W/2,Y=H/2,rad=135;
+
+        sphere(q,X,Y,rad);
+
+        const p1=[X+rad,Y];
+        const p2=[
+            X+rad*Math.cos(a),
+            Y-rad*Math.sin(a)
+        ];
+
+        line(q,...p1,...p2,"#a78bfa",3);
+
+        q.beginPath();
+        q.arc(X,Y,rad,-a,0);
+        q.strokeStyle="#5eead4";
+        q.lineWidth=5;
+        q.stroke();
+
+        dot(q,...p1,7,"#fbbf70");
+        dot(q,...p2,7,"#fbbf70");
+
+        text(q,"Geodesic arc",20,30,"#5eead4");
+        text(q,"Euclidean chord",20,60,"#a78bfa");
+    }
+
+    bind(["rank","rotate","angle"],draw);
+}
+
+
+/* =========================================
+   MODULE 3 — ADASPA
+========================================= */
+
+function attention(){
+
+    $("content").innerHTML=
+        heading(
+            2,"Adaptive Spherical Attention",
+            "Explore how a learned ambiguity score modulates the geometric preference of spherical attention."
+        )
+
+        +panel(`
+            <div class="controls">
+                <button id="low">Confident region</button>
+                <button id="high">Ambiguous region</button>
+            </div>
+
+            ${canvas("att",440)}
+
+            ${slider("c","Contextual ambiguity cᵢ",
+                0,1,.01,.2)}
+
+            ${slider("smin","Minimum distance scale",
+                .2,1,.05,.5)}
+
+            ${slider("smax","Maximum distance scale",
+                1,4,.05,2.5)}
+
+            ${slider("d","Neighbor distance (rad)",
+                0,3.14,.01,1)}
+
+            <div class="grid">
+                ${metric("Distance scale","scale")}
+                ${metric("Modulated distance","effective")}
+            </div>
+        `)
+
+        +panel(`
+            <h3>1 · Contextual ambiguity</h3>
+            ${eq("cᵢ ∈ [0,1]")}
+            <p>
+                Each query token receives a learned
+                contextual ambiguity score.
+            </p>
+
+            <h3>2 · Geodesic modulation</h3>
+
+            ${eq(`
+                d̃<sub>ij</sub> =
+                clamp(
+                d<sub>ij</sub> /
+                [s<sub>min</sub> +
+                (s<sub>max</sub> − s<sub>min</sub>)cᵢ + ε],
+                0, π)
+            `)}
+
+            <p>
+                Increasing ambiguity compresses effective
+                distances, encouraging broader aggregation.
+            </p>
+
+            <h3>3 · Learned geometric bias</h3>
+
+            ${eq(`
+                b<sub>ij</sub><sup>h</sup> =
+                λ<sub>geo</sub> φ<sub>h</sub>(d̃<sub>ij</sub>)
+            `)}
+
+            <p>
+                The lightweight MLP generates
+                head-specific attention biases.
+            </p>
+
+            <h3>4 · Attention computation</h3>
+
+            ${eq(`
+                A<sub>ij</sub><sup>h</sup> =
+                softmax<sub>j</sub>(
+                qᵢ<sup>h</sup> · kⱼ<sup>h</sup>
+                / √d<sub>h</sub>
+                + b<sub>ij</sub><sup>h</sup>)
+            `)}
+        `)
+
+        +panel(`
+            <h3>Fixed versus adaptive preference</h3>
+            ${canvas("curve",340)}
+
+            <div class="legend">
+                <span>Gray · Fixed</span>
+                <span class="teal">Teal · Adaptive</span>
+            </div>
+
+            ${note(`
+                The simulator uses exp(−d̃) as a toy
+                distance preference. Actual bias and
+                content similarity are learned.
+                The hard candidate neighborhood need
+                not change.
+            `)}
+        `);
+
+    function draw(){
+
+        const c=val("c");
+
+        const s=val("smin")+
+            (val("smax")-val("smin"))*c+1e-6;
+
+        $("scale").textContent=fmt(s);
+
+        $("effective").textContent=
+            fmt(Math.min(Math.PI,val("d")/s));
+
+        const [g,w,h]=ctx("att");
+        const X=w/2,Y=h/2,R=175;
+
+        sphere(g,X,Y,R);
+
+        for(let k=1;k<=150;k++){
+
+            const z=1-k/151;
+            const a=k*2.399963;
+            const r=Math.sqrt(1-z*z);
+            const d=Math.acos(z);
+
+            const weight=Math.exp(
+                -Math.min(Math.PI,d/s)
+            );
+
+            const x=X+R*r*Math.cos(a);
+            const y=Y+R*r*Math.sin(a);
+
+            line(g,X,Y,x,y,
+                `rgba(94,234,212,${weight*.18})`);
+
+            dot(g,x,y,2+weight*7,
+                `rgba(94,234,212,${weight})`);
+        }
+
+        dot(g,X,Y,10,"#fbbf70");
+
+        text(g,"Query token",X,Y+R+28,
+             "#fbbf70",20,"center");
+
+        text(g,
+            c>.5
+                ?"Broader contextual preference"
+                :"Stronger local preference",
+            20,30);
+
+        const [a,W,H]=ctx("curve");
+        const L=55,B=H-45,T=30,Rt=W-25;
+
+        line(a,L,T,L,B,"#60748e");
+        line(a,L,B,Rt,B,"#60748e");
+
+        for(let m=0;m<2;m++){
+
+            let prev=null;
+
+            for(let k=0;k<=100;k++){
+
+                const d=Math.PI*k/100;
+
+                const weight=Math.exp(
+                    -Math.min(Math.PI,d/(m?s:1))
+                );
+
+                const p=[
+                    L+(Rt-L)*k/100,
+                    B-weight*(B-T)
+                ];
+
+                if(prev)line(a,...prev,...p,
+                    m?"#5eead4":"#94a3b8",3);
+
+                prev=p;
+            }
+        }
+
+        text(a,"0",L,B+25);
+        text(a,"π",Rt-10,B+25);
+        text(a,"Geodesic distance",W/2,H-5,
+            "#a2b4ca",17,"center");
+    }
+
+    bind(["c","smin","smax","d"],draw);
+
+    $("low").onclick=()=>{
+        $("c").value=.05;
+        $("cv").textContent=".05";
+        draw();
+    };
+
+    $("high").onclick=()=>{
+        $("c").value=.95;
+        $("cv").textContent=".95";
+        draw();
+    };
+}
+
+
+/* =========================================
+   MODULE 4 — BIFOCAL
+========================================= */
+
+function bifocal(){
+
+    $("content").innerHTML=
+        heading(
+            3,"Bifocal Spherical Representation",
+            "Decouple high-resolution spatial acuity from wide-field contextual aggregation."
+        )
+
+        +panel(`
+            <div class="grid">
+                <div>
+                    <h3 class="teal">Acuity Stream</h3>
+                    ${canvas("acuity",380)}
+                </div>
+                <div>
+                    <h3 class="purple">Lateral Stream</h3>
+                    ${canvas("lateral",380)}
+                </div>
+            </div>
+
+            ${slider("depth","Hierarchy depth",0,3,1,0)}
+
+            <div class="grid">
+                ${metric("Acuity vertices","av","163,842")}
+                ${metric("Lateral vertices","lv")}
+            </div>
+
+            <p id="description"></p>
+
+            ${note(`
+                Colored samples illustrate a boundary
+                at different resolutions, not actual
+                learned feature maps.
+            `)}
+        `)
+
+        +panel(`
+            <h3>Gated acuity injection</h3>
+
+            ${eq(`
+                y₀ = E(x) +
+                σ(g<sub>gate</sub>) Π(F<sub>acuity</sub>)
+            `)}
+
+            ${slider("gate","Gate logit",-5,5,.1,0)}
+
+            ${slider("base","Lateral feature",
+                -1,1,.05,.4)}
+
+            ${slider("fine","Projected acuity feature",
+                -1,1,.05,.8)}
+
+            <div class="grid">
+                ${metric("Sigmoid gate","gateValue")}
+                ${metric("Fused feature","out")}
+            </div>
+
+            <p>
+                Π aligns the spatial resolution and
+                channel dimensions of the acuity features
+                with those of the lateral input.
+            </p>
+        `)
+
+        +panel(`
+            <h3>Lateral encoder–decoder</h3>
+
+            <div class="flow">
+                <div class="node">
+                    Rank 6 input + acuity injection
+                </div>
+                <div class="arrow">↓</div>
+                <div class="node">
+                    AdaSpA encoder + downsampling
+                </div>
+                <div class="arrow">↓</div>
+                <div class="node">
+                    Spherical bottleneck
+                </div>
+                <div class="arrow">↓</div>
+                <div class="node">
+                    AdaSpA decoder + skip connections
+                </div>
+                <div class="arrow">↓</div>
+                <div class="node">
+                    Upsampling and final stream fusion
+                </div>
+            </div>
+
+            <p>
+                The high-resolution Acuity Stream also
+                receives auxiliary segmentation and
+                SDF supervision.
+            </p>
+        `);
+
+    function draw(){
+
+        const depth=val("depth");
+        const rank=6-depth;
+
+        $("lv").textContent=
+            (10*4**rank+2).toLocaleString();
+
+        $("description").textContent=
+            "Lateral rank "+rank+
+            ": coarser features provide broader spatial "+
+            "coverage but fewer samples of fine boundaries.";
+
+        ["acuity","lateral"].forEach((id,k)=>{
+
+            const [g,w,h]=ctx(id);
+            const X=w/2,Y=h/2,R=155;
+
+            sphere(g,X,Y,R);
+
+            const spacing=
+                k?20*2**(depth/1.6):8;
+
+            for(let x=-R;x<=R;x+=spacing){
+
+                for(let y=-R;y<=R;y+=spacing){
+
+                    if(x*x+y*y>R*R)continue;
+
+                    const boundary=
+                        30*Math.sin(x/35)+x*.2;
+
+                    dot(g,X+x,Y+y,
+                        Math.min(spacing*.3,13),
+                        y>boundary
+                            ?"#5eead4":"#a78bfa");
+                }
+            }
+
+            text(g,"Rank "+(k?rank:7),
+                X,h-6,"#a2b4ca",20,"center");
+        });
+
+        const gate=sigmoid(val("gate"));
+
+        $("gateValue").textContent=fmt(gate);
+
+        $("out").textContent=
+            fmt(val("base")+gate*val("fine"));
+    }
+
+    bind(["depth","gate","base","fine"],draw);
+}
+
+
+/* =========================================
+   MODULE 5 — SDF
+========================================= */
+
+function sdf(){
+
+    $("content").innerHTML=
+        heading(
+            4,"Signed Distance Fields",
+            "Understand how geometric boundary supervision complements semantic classification."
+        )
+
+        +panel(`
+            ${canvas("sdfPlot",420)}
+
+            ${slider("pos","Sample position",
+                0,100,1,60)}
+
+            ${slider("boundary","Boundary position",
+                15,85,1,50)}
+
+            <div class="grid">
+                ${metric("Signed distance","signed")}
+                ${metric("Semantic region","region")}
+            </div>
+
+            ${note(`
+                Normalized one-dimensional example.
+                Sign convention is illustrative.
+            `)}
+        `)
+
+        +panel(`
+            <h3>Class-wise SDF</h3>
+
+            ${eq(`
+                S<sub>k</sub>(i) =
+                ± min<sub>j ∈ ∂Ωₖ</sub> d<sub>G</sub>(i,j)
+            `)}
+
+            <p>
+                Every class-specific distance field
+                describes the distance to its nearest
+                boundary on the spherical graph.
+            </p>
+
+            <div class="grid">
+                <div class="metric">
+                    <strong>Semantic</strong>
+                    <p>Discrete class membership.</p>
+                </div>
+                <div class="metric">
+                    <strong>SDF</strong>
+                    <p>Continuous boundary geometry.</p>
+                </div>
+            </div>
+
+            <h3>Model outputs</h3>
+
+            ${eq(`
+                ŷ ∈ ℝ<sup>N × K</sup><br>
+                ŝ ∈ ℝ<sup>N × K</sup>
+            `)}
+
+            <p>
+                Joint supervision encourages both
+                semantic accuracy and geometric
+                localization.
+            </p>
+        `);
+
+    function draw(){
+
+        const x=val("pos")/100;
+        const b=val("boundary")/100;
+        const d=x-b;
+
+        $("signed").textContent=
+            (d>0?"+":"")+fmt(d);
+
+        $("region").textContent=
+            x<b?"A":x>b?"B":"Edge";
+
+        const [g,w,h]=ctx("sdfPlot");
+
+        const L=40,R=w-40;
+        const X=t=>L+t*(R-L);
+
+        for(let i=0;i<100;i++){
+
+            const t=i/100;
+            const op=.12+Math.abs(t-b)*.85;
+
+            g.fillStyle=t<b
+                ?`rgba(94,234,212,${op})`
+                :`rgba(167,139,250,${op})`;
+
+            g.fillRect(X(t),40,(R-L)/100+1,130);
+        }
+
+        line(g,X(b),25,X(b),380,"#fbbf70",2);
+        dot(g,X(x),105,9,"white");
+
+        text(g,"Class A",X(b/2),100,
+            "#5eead4",23,"center");
+
+        text(g,"Class B",X((b+1)/2),100,
+            "#a78bfa",23,"center");
+
+        const mid=290;
+
+        line(g,L,mid,R,mid,"#60748e");
+
+        line(g,L,mid+b*130,
+            R,mid-(1-b)*130,"#5eead4",4);
+
+        dot(g,X(x),mid-d*130,8,"#fbbf70");
+
+        text(g,"SDF = 0",X(b)+8,mid+28,
+            "#fbbf70",17);
+
+        text(g,"Signed distance profile",L,h-10);
+    }
+
+    bind(["pos","boundary"],draw);
+}
+
+
+/* =========================================
+   MODULE 6 — ADASPX
+========================================= */
+
+function adaspx(){
+
+    $("content").innerHTML=
+        heading(
+            5,"AdaSpX · Attention-free aggregation",
+            "The lightweight spherical context aggregation block used in AdapToPASS-Swift."
+        )
+
+        +panel(`
+            ${canvas("neighbors",420)}
+
+            <div class="controls">
+                <button id="near">ECLA · Near</button>
+                <button id="far">SCSM · Far</button>
+                <button id="both">Both</button>
+            </div>
+
+            <p id="neighborDesc">
+                Complementary local and surround evidence.
+            </p>
+        `)
+
+        +panel(`
+            <h3>1 · Edge Conditioned Local Aggregation</h3>
+
+            ${eq(`
+                e<sub>ij</sub> =
+                [xᵢ ; xⱼ ; xⱼ − xᵢ ; d<sub>ij</sub>]
+            `)}
+
+            ${eq(`
+                g<sub>ij</sub> =
+                σ(MLP(e<sub>ij</sub>))
+            `)}
+
+            ${eq(`
+                m<sub>ij</sub> =
+                g<sub>ij</sub> ⊙ W<sub>v</sub>xⱼ /
+                (d<sub>ij</sub> + ε)
+            `)}
+
+            ${slider("distance","Geodesic distance",
+                .1,2,.05,.5)}
+
+            ${slider("edge","Learned edge gate",
+                0,1,.05,.7)}
+
+            ${slider("feature","Projected neighbor feature",
+                -1,1,.05,.8)}
+
+            ${metric("Scalar edge message","message")}
+
+            <p>
+                The local representation aggregates
+                gated messages from near neighbors,
+                together with a residual center projection.
+            </p>
+        `)
+
+        +panel(`
+            <h3>2 · Surround Context Stabilization</h3>
+
+            ${eq(`
+                sᵢ = SCSM(
+                xᵢ,
+                {xⱼ,d<sub>ij</sub>}<sub>j∈Nfar(i)</sub>)
+            `)}
+
+            <p>
+                Scalar edge gates and distance-weighted
+                aggregation over far neighbors provide
+                a broader contextual reference.
+            </p>
+        `)
+
+        +panel(`
+            <h3>3 · Spherical Lateral Inhibition</h3>
+
+            ${eq(`
+                l̄ᵢ =
+                (1 / |N<sub>near</sub>(i)|)
+                Σ<sub>j∈Nnear(i)</sub> lⱼ
+            `)}
+
+            ${eq(`
+                αᵢ =
+                σ(MLP([lᵢ ; l̄ᵢ ; lᵢ − l̄ᵢ ; uᵢ]))
+            `)}
+
+            ${eq(`
+                l̃ᵢ =
+                lᵢ − αᵢ ⊙ tanh(lᵢ − l̄ᵢ)
+            `)}
+
+            ${slider("local","Original local feature",
+                -2,2,.05,1.5)}
+
+            ${slider("consensus","Neighbor consensus",
+                -2,2,.05,.3)}
+
+            ${slider("alpha","Learned inhibition",
+                0,1,.05,.7)}
+
+            ${canvas("slim",300)}
+
+            <div class="grid">
+                ${metric("Before inhibition","before")}
+                ${metric("After inhibition","after")}
+            </div>
+
+            ${note(`
+                SLIM adaptively suppresses unstable
+                local deviations. It is not a fixed,
+                unconditional smoothing operation.
+            `)}
+        `);
+
+    let mode=2;
+
+    function draw(){
+
+        const [g,w,h]=ctx("neighbors");
+        const X=w/2,Y=h/2;
+
+        sphere(g,X,Y,180);
+
+        for(let j=0;j<2;j++){
+
+            const n=j?12:6;
+            const R=j?145:70;
+
+            for(let k=0;k<n;k++){
+
+                const a=k*2*Math.PI/n;
+                const x=X+R*Math.cos(a);
+                const y=Y+R*Math.sin(a);
+
+                const active=mode===2||mode===j;
+                const color=j?"#a78bfa":"#5eead4";
+
+                if(active)
+                    line(g,X,Y,x,y,color,2);
+
+                dot(g,x,y,active?9:4,
+                    active?color:"#304058");
+            }
+        }
+
+        dot(g,X,Y,12,"#fbbf70");
+
+        text(g,"Near · ECLA",20,30,"#5eead4");
+        text(g,"Far · SCSM",w-20,30,
+            "#a78bfa",20,"right");
+
+        $("message").textContent=fmt(
+            val("edge")*val("feature")/
+            (val("distance")+1e-6)
+        );
+
+        const l=val("local");
+        const m=val("consensus");
+        const a=val("alpha");
+
+        const inhibited=l-a*Math.tanh(l-m);
+
+        $("before").textContent=fmt(l);
+        $("after").textContent=fmt(inhibited);
+
+        const [q,W,H]=ctx("slim");
+        const zero=W/2;
+        const scale=(W-160)/4;
+
+        [l,m,inhibited].forEach((n,i)=>{
+
+            const y=35+i*88;
+            const color=[
+                "#fbbf70","#a78bfa","#5eead4"
+            ][i];
+
+            text(q,[
+                "Local","Consensus","Inhibited"
+            ][i],15,y-8,color,17);
+
+            line(q,zero,y,zero,y+42,"#52657b");
+
+            q.fillStyle=color;
+            q.fillRect(
+                zero+Math.min(0,n*scale),
+                y,
+                Math.max(1,Math.abs(n*scale)),
+                32
+            );
+
+            text(q,fmt(n),W-10,y+24,
+                "#e6edf7",18,"right");
+        });
+    }
+
+    ["near","far","both"].forEach((id,i)=>{
+        $(id).onclick=()=>{
+            mode=i;
+
+            $("neighborDesc").textContent=[
+                "ECLA: gated local messages from near nodes.",
+                "SCSM: broad evidence from far nodes.",
+                "Both: complementary local and surround context."
+            ][i];
+
+            draw();
+        };
+    });
+
+    bind([
+        "distance","edge","feature",
+        "local","consensus","alpha"
+    ],draw);
+}
+
+
+/* =========================================
+   MODULE 7 — UNCERTAINTY GUIDED FUSION
+========================================= */
+
+function fusion(){
+
+    $("content").innerHTML=
+        heading(
+            6,"Uncertainty-guided feature fusion",
+            "Explore how uncertainty changes the balance between inhibited local features and surround context."
+        )
+
+        +panel(`
+            <h3>Uncertainty prediction</h3>
+
+            ${eq(`
+                uᵢ<sup>emb</sup> =
+                σ(MLP([xᵢ ; lᵢ ; sᵢ]))
+            `)}
+
+            ${eq(`
+                uᵢ = mean(uᵢ<sup>emb</sup>)
+            `)}
+
+            <h3>Adaptive channel-wise gate</h3>
+
+            ${eq(`
+                qᵢ = σ(MLP([
+                l̃ᵢ ; sᵢ ;
+                l̃ᵢ − sᵢ ;
+                l̃ᵢ ⊙ sᵢ ;
+                uᵢ<sup>emb</sup>]))
+                ⊙ (1 − uᵢ<sup>ch</sup>)
+            `)}
+
+            ${eq(`
+                zᵢ =
+                qᵢ ⊙ l̃ᵢ +
+                (1 − qᵢ) ⊙ sᵢ
+            `)}
+
+            ${slider("uncertainty","Channel uncertainty",
+                0,1,.01,.2)}
+
+            ${slider("gate","Base learned fusion gate",
+                0,1,.01,.9)}
+
+            ${slider("local","Inhibited local feature",
+                -1,1,.05,.9)}
+
+            ${slider("surround","Surround feature",
+                -1,1,.05,.2)}
+
+            <div class="legend">
+                <span class="teal" id="localLabel"></span>
+                <span class="purple" id="surroundLabel"></span>
+            </div>
+
+            <div class="bar">
+                <div class="local-bar" id="localBar"></div>
+                <div class="surround-bar" id="surroundBar"></div>
+            </div>
+
+            <div class="grid">
+                ${metric("Local fusion weight","q")}
+                ${metric("Fused feature","z")}
+            </div>
+
+            <p id="fusionDesc"></p>
+        `)
+
+        +panel(`
+            <h3>Residual and FFN structure</h3>
+
+            ${eq(`
+                x′ = x + DropPath(W<sub>o</sub>z)
+            `)}
+
+            ${eq(`
+                x″ = x′ + DropPath(FFN(LN(x′)))
+            `)}
+
+            <p>
+                The aggregated representation is projected,
+                added to the residual stream and processed
+                by a normalized feed-forward network.
+            </p>
+        `)
+
+        +panel(`
+            <h3>Swift · Bidirectional stream exchange</h3>
+
+            ${eq(`
+                m<sub>b→a</sub> =
+                W<sub>b→a</sub> LN(x<sub>b</sub>)
+            `)}
+
+            ${eq(`
+                x<sub>a</sub><sup>+</sup> =
+                x<sub>a</sub> +
+                g<sub>b→a</sub> ⊙ m<sub>b→a</sub>
+            `)}
+
+            <p>
+                Swift exchanges features bidirectionally
+                between acuity and lateral pathways
+                using uncertainty-gated updates.
+            </p>
+
+            ${note(`
+                This simulator isolates a single channel.
+                Actual uncertainty embeddings and gates
+                are learned jointly from multidimensional
+                representations.
+            `)}
+        `);
+
+    function draw(){
+
+        const u=val("uncertainty");
+        const gate=val("gate");
+
+        const q=gate*(1-u);
+
+        const z=q*val("local")+
+            (1-q)*val("surround");
+
+        $("q").textContent=fmt(q);
+        $("z").textContent=fmt(z);
+
+        $("localBar").style.width=q*100+"%";
+        $("surroundBar").style.width=(1-q)*100+"%";
+
+        $("localLabel").textContent=
+            "Local "+Math.round(q*100)+"%";
+
+        $("surroundLabel").textContent=
+            "Surround "+Math.round((1-q)*100)+"%";
+
+        $("fusionDesc").textContent=
+            u>.65
+                ?"High uncertainty encourages reliance on broader context."
+                :u<.3
+                ?"Low uncertainty allows stronger preservation of local evidence."
+                :"The output balances complementary local and surround evidence.";
+    }
+
+    bind([
+        "uncertainty","gate","local","surround"
+    ],draw);
+}
+
+
+/* =========================================
+   MODULE 8 — TECHNICAL VIVA
+========================================= */
+
+function viva(){
+
+    const questions=[
+
+        {
+            q:"What changes when contextual ambiguity increases?",
+            options:[
+                "Physical sphere coordinates",
+                "Effective geodesic distances",
+                "Number of semantic classes"
+            ],
+            correct:1,
+            explanation:
+                "AdaSpA compresses effective geodesic distances through the learned ambiguity score. The physical sphere is unchanged."
+        },
+
+        {
+            q:"Why retain a full-resolution Acuity Stream?",
+            options:[
+                "To preserve fine spatial structures",
+                "To eliminate all downsampling",
+                "To replace semantic supervision"
+            ],
+            correct:0,
+            explanation:
+                "Hierarchical context aggregation can lose fine details. Acuity maintains a complementary high-resolution representation."
+        },
+
+        {
+            q:"What additional information does SDF provide?",
+            options:[
+                "RGB intensity",
+                "Number of semantic classes",
+                "Continuous distance to semantic boundaries"
+            ],
+            correct:2,
+            explanation:
+                "Semantic labels are categorical, whereas signed distance fields encode explicit geometric boundary information."
+        },
+
+        {
+            q:"What constitutes the ECLA edge descriptor?",
+            options:[
+                "Only neighbor features",
+                "Center, neighbor, difference and geodesic distance",
+                "Only the uncertainty estimate"
+            ],
+            correct:1,
+            explanation:
+                "ECLA concatenates xᵢ, xⱼ, xⱼ − xᵢ and dᵢⱼ to predict a channel-wise edge gate."
+        },
+
+        {
+            q:"What is the purpose of SCSM?",
+            options:[
+                "Aggregate broader contextual evidence",
+                "Predict signed distances",
+                "Increase mesh subdivision"
+            ],
+            correct:0,
+            explanation:
+                "SCSM aggregates far-neighbor features to provide a wider contextual reference."
+        },
+
+        {
+            q:"What does SLIM suppress?",
+            options:[
+                "All semantic boundaries",
+                "Unstable deviations from local consensus",
+                "All far-neighbor features"
+            ],
+            correct:1,
+            explanation:
+                "SLIM learns inhibition of local deviations using neighborhood consensus and uncertainty."
+        },
+
+        {
+            q:"What happens to local fusion weight when uncertainty increases, holding the base gate fixed?",
+            options:[
+                "It increases",
+                "It decreases",
+                "It remains constant"
+            ],
+            correct:1,
+            explanation:
+                "The fusion gate contains the multiplicative factor 1 − uᶜʰ."
+        },
+
+        {
+            q:"Does AdaSpA necessarily expand the hard attention neighborhood?",
+            options:[
+                "Yes",
+                "No"
+            ],
+            correct:1,
+            explanation:
+                "AdaSpA modulates geometric attention preference. This is not necessarily a change in the hard candidate set."
+        },
+
+        {
+            q:"What distinguishes AdaSpX from AdaSpA?",
+            options:[
+                "AdaSpX ignores spherical geometry",
+                "AdaSpX uses attention-free gated aggregation",
+                "AdaSpX removes uncertainty"
+            ],
+            correct:1,
+            explanation:
+                "AdaSpX replaces attention with geometry-conditioned local and surround aggregation, inhibition and adaptive fusion."
+        },
+
+        {
+            q:"Does AdapToPASS guarantee exact rotation equivariance?",
+            options:[
+                "Yes, because of the icosphere",
+                "No, empirical robustness is not such a guarantee"
+            ],
+            correct:1,
+            explanation:
+                "Spherical representation and improved transformation robustness do not establish mathematical rotation equivariance."
+        },
+
+        {
+            q:"Does higher softmax confidence prove uncertainty calibration?",
+            options:[
+                "Yes",
+                "No"
+            ],
+            correct:1,
+            explanation:
+                "Calibration requires separate evaluation. Maximum softmax probability alone does not establish calibrated uncertainty."
+        }
+    ];
+
+    let index=0;
+    let score=0;
+    let answered=false;
+
+    $("content").innerHTML=
+        heading(
+            7,"Technical Viva Simulator",
+            "Test your understanding before presenting the methodology."
+        )
+        +panel('<div id="quiz"></div>');
+
+    function show(){
+
+        answered=false;
+
+        if(index===questions.length){
+
+            $("quiz").innerHTML=`
+                <div class="eyebrow">COMPLETED</div>
+                <h2>${score} / ${questions.length}</h2>
+                <p>
+                    ${score===questions.length
+                    ?"Excellent. You understand the core technical concepts."
+                    :"Review the modules corresponding to your incorrect answers."}
+                </p>
+                <button id="retry">Try again</button>
+            `;
+
+            $("retry").onclick=()=>{
+                index=0;
+                score=0;
+                show();
+            };
+
+            return;
+        }
+
+        const q=questions[index];
+
+        $("quiz").innerHTML=`
+            <small>
+                Question ${index+1} of ${questions.length}
+                · Score ${score}
+            </small>
+
+            <h3>${q.q}</h3>
+
+            ${q.options.map((o,i)=>`
+                <button class="quiz-option"
+                    data-option="${i}">
+                    ${o}
+                </button>
+            `).join("")}
+
+            <div id="feedback"></div>
+        `;
+
+        document.querySelectorAll("[data-option]")
+            .forEach(button=>{
+
+                button.onclick=()=>{
+
+                    if(answered)return;
+                    answered=true;
+
+                    const correct=
+                        +button.dataset.option===q.correct;
+
+                    if(correct)score++;
+
+                    button.style.borderColor=
+                        correct?"#5eead4":"#fb7185";
+
+                    $("feedback").innerHTML=`
+                        <div class="answer">
+                            <strong class="${correct
+                                ?"teal":"orange"}">
+                                ${correct
+                                    ?"Correct!"
+                                    :"Not quite"}
+                            </strong>
+
+                            <p>${q.explanation}</p>
+
+                            <button id="continue">
+                                Continue →
+                            </button>
+                        </div>
+                    `;
+
+                    $("continue").onclick=()=>{
+                        index++;
+                        show();
+                    };
+                };
+            });
+    }
+
+    show();
+}
+
+
+/* INITIALIZE WEBSITE */
+
+render();
+
+</script>
+
+</body>
+</html>
